@@ -35,8 +35,8 @@ const NEAR_HIGH = 0.92; // price >= this share of the window high
 const MAX_BUYER_SHARE = 0.6; // one wallet may not dominate buy flow
 const MAX_SELL_RATIO = 0.4; // sell SOL / buy SOL inside the window
 const MIN_RESERVE_SOL = 3; // real SOL in curve at entry
-const MAX_RESERVE_SOL = 35; // near completion: upside mostly gone
-const STAKE_SOL = 0.4;
+const MAX_RESERVE_SOL = 20; // near completion: upside mostly gone
+const STAKE_SOL = 0.25;
 const MIN_STAKE_SOL = 0.03; // below this, fixed tx fees dominate
 const BUY_SLIPPAGE_BPS = 800;
 const SELL_SLIPPAGE_BPS = 10_000; // exits must fill
