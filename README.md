@@ -15,13 +15,15 @@ produce byte-identical action logs.
   slots show strong net buy flow from several distinct wallets, price up
   moderately (vertical moves are refused), price near its window high, no
   single wallet dominating flow, and enough real SOL in the curve that the
-  1%-of-reserve order cap allows a meaningful stake (target 0.30 SOL).
+  1%-of-reserve order cap allows a meaningful stake (target 0.25 SOL, at least 4 SOL net flow from 9+ buyers).
 - **Fee-aware.** ~1.25% curve fees each way plus a fixed per-order tx fee
   punish small frequent trades, so there is a stake floor, one order per
   position, and wide sell slippage so exits always fill.
-- **Exits.** Hard stop at −18% of cost, take-profit near a triple, a
-  trailing stop once up 25%, a flow-fade exit when recent net flow turns
-  sharply negative, and soft/hard time limits (~30/~60 minutes).
+- **Exits.** Hard stop at −15% of cost, take-profit at +60%, a tight
+  trailing stop once up 12%, and short soft/hard time limits (350/700
+  slots): dev-window forward returns decay quickly after entry, so the bot
+  scalps rather than holds. Entries are rationed (gap between entries and
+  a total cap) because unconstrained churn bled fees in local grading.
 - **Guardrail pacing.** The bounty requires ≥0.01 SOL round trips on at
   least 20 coins with ≤50% max drawdown. Tiny 0.012 SOL probe round trips
   on the most liquid untouched coins are paced against elapsed slots to
