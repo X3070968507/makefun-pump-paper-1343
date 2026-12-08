@@ -26,29 +26,29 @@ const SOL = Number(LAMPORTS_PER_SOL);
 
 // ---- tunables -------------------------------------------------------------
 const WINDOW_SLOTS = 90; // momentum lookback (~36s at 400ms slots)
-const MIN_NET_SOL = 3.0; // net buy flow inside the window
-const MIN_BUYS = 8;
-const MIN_BUYERS = 7;
-const MIN_PRICE_UP = 0.10; // price vs window start
-const MAX_PRICE_UP = 0.6; // refuse to chase a vertical move
+const MIN_NET_SOL = 0.8; // net buy flow inside the window
+const MIN_BUYS = 5;
+const MIN_BUYERS = 4;
+const MIN_PRICE_UP = -0.2; // price vs window start
+const MAX_PRICE_UP = 0.8; // refuse to chase a vertical move
 const NEAR_HIGH = 0.92; // price >= this share of the window high
 const MAX_BUYER_SHARE = 0.6; // one wallet may not dominate buy flow
-const MAX_SELL_RATIO = 0.25; // sell SOL / buy SOL inside the window
-const MIN_RESERVE_SOL = 15; // real SOL in curve at entry
-const MAX_RESERVE_SOL = 75; // near completion: upside mostly gone
-const STAKE_SOL = 0.5;
-const MIN_STAKE_SOL = 0.15; // below this, fixed tx fees dominate
+const MAX_SELL_RATIO = 0.4; // sell SOL / buy SOL inside the window
+const MIN_RESERVE_SOL = 2; // real SOL in curve at entry
+const MAX_RESERVE_SOL = 25; // near completion: upside mostly gone
+const STAKE_SOL = 0.25;
+const MIN_STAKE_SOL = 0.03; // below this, fixed tx fees dominate
 const BUY_SLIPPAGE_BPS = 800;
 const SELL_SLIPPAGE_BPS = 10_000; // exits must fill
-const STOP_RATIO = 0.75; // value/cost hard stop
-const TRAIL_ARM = 1.15; // trailing stop arms at +25%
-const TRAIL_GIVEBACK = 0.8; // exit after giving back 25% from peak value
-const TAKE_PROFIT_RATIO = 2.6; // bank a near-triple outright
-const SOFT_HOLD_SLOTS = 9_000; // ~30 min: leave unless clearly winning
-const HARD_HOLD_SLOTS = 18_000; // ~60 min: leave regardless
+const STOP_RATIO = 0.85; // value/cost hard stop
+const TRAIL_ARM = 1.12; // trailing stop arms at +25%
+const TRAIL_GIVEBACK = 0.88; // exit after giving back 25% from peak value
+const TAKE_PROFIT_RATIO = 1.6; // bank a near-triple outright
+const SOFT_HOLD_SLOTS = 350; // ~30 min: leave unless clearly winning
+const HARD_HOLD_SLOTS = 700; // ~60 min: leave regardless
 const FADE_WINDOW = 30;
-const FADE_NET_SOL = -2.5; // net sell flow that signals the move is over
-const COOLDOWN_SLOTS = 3_000;
+const FADE_NET_SOL = -99; // net sell flow that signals the move is over
+const COOLDOWN_SLOTS = 1_200;
 const MAX_ENTRIES_PER_MINT = 1;
 const PROBE_SOL = 0.012; // just above the 0.01 SOL round-trip guardrail
 const PROBE_TARGET = 24; // distinct round trips to bank (guardrail is 20)
@@ -81,8 +81,8 @@ const probeInFlight = new Set<string>();
 let firstSlot = -1;
 let lastEntrySlot = -10_000;
 let mainEntries = 0;
-const MAX_MAIN_ENTRIES = 60;
-const ENTRY_GAP_SLOTS = 240;
+const MAX_MAIN_ENTRIES = 300;
+const ENTRY_GAP_SLOTS = 40;
 
 function priceOf(vq: bigint, vt: bigint): number {
   if (vt === 0n) return 0;
