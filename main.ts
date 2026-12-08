@@ -26,30 +26,30 @@ const SOL = Number(LAMPORTS_PER_SOL);
 
 // ---- tunables -------------------------------------------------------------
 const WINDOW_SLOTS = 90; // momentum lookback (~36s at 400ms slots)
-const MIN_NET_SOL = 1.2; // net buy flow inside the window
-const MIN_BUYS = 5;
-const MIN_BUYERS = 4;
-const MIN_PRICE_UP = 0.04; // price vs window start
-const MAX_PRICE_UP = 1.2; // refuse to chase a vertical move
+const MIN_NET_SOL = 3.0; // net buy flow inside the window
+const MIN_BUYS = 8;
+const MIN_BUYERS = 7;
+const MIN_PRICE_UP = 0.10; // price vs window start
+const MAX_PRICE_UP = 0.6; // refuse to chase a vertical move
 const NEAR_HIGH = 0.92; // price >= this share of the window high
 const MAX_BUYER_SHARE = 0.6; // one wallet may not dominate buy flow
-const MAX_SELL_RATIO = 0.4; // sell SOL / buy SOL inside the window
-const MIN_RESERVE_SOL = 6; // real SOL in curve at entry
+const MAX_SELL_RATIO = 0.25; // sell SOL / buy SOL inside the window
+const MIN_RESERVE_SOL = 15; // real SOL in curve at entry
 const MAX_RESERVE_SOL = 75; // near completion: upside mostly gone
-const STAKE_SOL = 0.3;
-const MIN_STAKE_SOL = 0.06; // below this, fixed tx fees dominate
+const STAKE_SOL = 0.5;
+const MIN_STAKE_SOL = 0.15; // below this, fixed tx fees dominate
 const BUY_SLIPPAGE_BPS = 800;
 const SELL_SLIPPAGE_BPS = 10_000; // exits must fill
-const STOP_RATIO = 0.82; // value/cost hard stop
-const TRAIL_ARM = 1.25; // trailing stop arms at +25%
-const TRAIL_GIVEBACK = 0.75; // exit after giving back 25% from peak value
+const STOP_RATIO = 0.75; // value/cost hard stop
+const TRAIL_ARM = 1.15; // trailing stop arms at +25%
+const TRAIL_GIVEBACK = 0.8; // exit after giving back 25% from peak value
 const TAKE_PROFIT_RATIO = 2.6; // bank a near-triple outright
-const SOFT_HOLD_SLOTS = 4_500; // ~30 min: leave unless clearly winning
-const HARD_HOLD_SLOTS = 9_000; // ~60 min: leave regardless
+const SOFT_HOLD_SLOTS = 9_000; // ~30 min: leave unless clearly winning
+const HARD_HOLD_SLOTS = 18_000; // ~60 min: leave regardless
 const FADE_WINDOW = 30;
-const FADE_NET_SOL = -0.6; // net sell flow that signals the move is over
-const COOLDOWN_SLOTS = 600;
-const MAX_ENTRIES_PER_MINT = 2;
+const FADE_NET_SOL = -2.5; // net sell flow that signals the move is over
+const COOLDOWN_SLOTS = 3_000;
+const MAX_ENTRIES_PER_MINT = 1;
 const PROBE_SOL = 0.012; // just above the 0.01 SOL round-trip guardrail
 const PROBE_TARGET = 24; // distinct round trips to bank (guardrail is 20)
 const WINDOW_TOTAL_SLOTS = 54_000; // 6h at ~400ms slots, for probe pacing
@@ -79,6 +79,10 @@ const boughtEnough = new Set<string>(); // filled buy >= 0.01 SOL
 const roundTripped = new Set<string>(); // boughtEnough + a filled sell
 const probeInFlight = new Set<string>();
 let firstSlot = -1;
+let lastEntrySlot = -10_000;
+let mainEntries = 0;
+const MAX_MAIN_ENTRIES = 60;
+const ENTRY_GAP_SLOTS = 240;
 
 function priceOf(vq: bigint, vt: bigint): number {
   if (vt === 0n) return 0;
@@ -185,7 +189,7 @@ await runBot({
     const guardrailBanked = roundTripped.size >= PROBE_TARGET;
     const mainSlots = (guardrailBanked ? maxPositions : maxPositions - 1) - committed;
 
-    if (mainSlots > 0 && orders.length < capOrders) {
+    if (mainSlots > 0 && orders.length < capOrders && mainEntries < MAX_MAIN_ENTRIES && slot - lastEntrySlot >= ENTRY_GAP_SLOTS) {
       interface Candidate { mint: string; score: number; stake: bigint }
       const candidates: Candidate[] = [];
       for (const mint of touched) {
@@ -238,6 +242,8 @@ await runBot({
         freeCash -= c.stake + txFee;
         slotsLeft -= 1;
         entriesPerMint.set(c.mint, (entriesPerMint.get(c.mint) ?? 0) + 1);
+        mainEntries += 1;
+        lastEntrySlot = slot;
         held.set(c.mint, { entrySlot: slot, peakRatio: 1, probe: false, sellSent: false });
       }
     }
