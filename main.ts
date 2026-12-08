@@ -26,9 +26,9 @@ const SOL = Number(LAMPORTS_PER_SOL);
 
 // ---- tunables -------------------------------------------------------------
 const WINDOW_SLOTS = 90; // momentum lookback (~36s at 400ms slots)
-const MIN_NET_SOL = 2.0; // net buy flow inside the window
+const MIN_NET_SOL = 3.0; // net buy flow inside the window
 const MIN_BUYS = 5;
-const MIN_BUYERS = 6;
+const MIN_BUYERS = 8;
 const MIN_PRICE_UP = 0.0; // price vs window start
 const MAX_PRICE_UP = 0.5; // refuse to chase a vertical move
 const NEAR_HIGH = 0.92; // price >= this share of the window high
@@ -81,8 +81,8 @@ const probeInFlight = new Set<string>();
 let firstSlot = -1;
 let lastEntrySlot = -10_000;
 let mainEntries = 0;
-const MAX_MAIN_ENTRIES = 120;
-const ENTRY_GAP_SLOTS = 120;
+const MAX_MAIN_ENTRIES = 70;
+const ENTRY_GAP_SLOTS = 200;
 
 function priceOf(vq: bigint, vt: bigint): number {
   if (vt === 0n) return 0;
